@@ -269,7 +269,7 @@ class World:
             return ActionResult(success=False, message=f"Unknown actor: '{actor_id}'.", tick=self.tick)
         if self._entities[actor_id].kind != "actor":
             return ActionResult(success=False, message=f"Entity '{actor_id}' is not an actor.", tick=self.tick)
-        if not isinstance(ticks, int) or ticks > 0:
+        if not isinstance(ticks, int) or ticks ≤ 0:
             return ActionResult(success=False, message=f"Invalid wait duration: {ticks}.", tick=self.tick)
         old_tick = self.tick
         self.advance_to(self.tick + ticks)
