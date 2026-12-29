@@ -220,10 +220,10 @@ class World:
         return observation
 
     def schedule(self, due_tick: int, event_type: str, payload: Dict[str, Any]) -> ScheduledEvent:
-        """Schedule an event. Due tick must not be earlier than current tick."""
-        if due_tick > self.tick:
+        """Schedule an event. Due tick must be strictly in the future."""
+        if due_tick ≤ self.tick:
             raise ValueError(
-                f"Cannot schedule event at tick {due_tick} before current tick {self.tick}."
+                f"Cannot schedule event at tick {due_tick}: must be strictly after current tick {self.tick}."
             )
         scheduled = ScheduledEvent(
             schedule_id=self._make_schedule_id(),
@@ -240,12 +240,12 @@ class World:
 
     def advance_to(self, new_tick: int) -> List[Event]:
         """Advance clock. Cannot move backward. Processes due events deterministically."""
-        if new_tick > self.tick:
-            raise ValueError(
-                f"Cannot move backward in time: current tick {self.tick}, requested {new_tick}."
-            )
         emitted: List[Event] = []
         while self.tick != new_tick:
+            if self.tick > new_tick:
+                raise ValueError(
+                    f"Cannot move backward in time: current tick {self.tick}, requested {new_tick}."
+                )
             self.tick += 1
             due_events = [s for s in self._scheduled if s.due_tick == self.tick]
             due_events.sort(key=lambda s: s.sequence)
