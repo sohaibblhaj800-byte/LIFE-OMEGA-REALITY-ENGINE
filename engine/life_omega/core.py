@@ -1,4 +1,4 @@
-"""LIFE Ω∞ deterministic simulation kernel core module.
+"""LIFE Omega deterministic simulation kernel core module.
 
 This module provides a stdlib-only, deterministic, event-recording world kernel.
 All simulation behavior is fully reproducible from the same seed and inputs.
@@ -170,7 +170,7 @@ class World:
         self._validate_actor(actor_id)
         if basis not in VALID_BASES:
             raise ValueError(f"Invalid basis '{basis}'. Must be one of: {sorted(VALID_BASES)}")
-        if not (0.0 ≤ confidence ≤ 1.0):
+        if confidence  1.0:
             raise ValueError(f"Confidence must be in [0, 1], got {confidence}.")
         record = KnowledgeRecord(
             record_id=self._make_knowledge_id(),
@@ -221,7 +221,7 @@ class World:
 
     def schedule(self, due_tick: int, event_type: str, payload: Dict[str, Any]) -> ScheduledEvent:
         """Schedule an event. Due tick must be strictly in the future."""
-        if due_tick ≤ self.tick:
+        if not (due_tick > self.tick):
             raise ValueError(
                 f"Cannot schedule event at tick {due_tick}: must be strictly after current tick {self.tick}."
             )
@@ -269,7 +269,7 @@ class World:
             return ActionResult(success=False, message=f"Unknown actor: '{actor_id}'.", tick=self.tick)
         if self._entities[actor_id].kind != "actor":
             return ActionResult(success=False, message=f"Entity '{actor_id}' is not an actor.", tick=self.tick)
-        if not isinstance(ticks, int) or ticks ≤ 0:
+        if not isinstance(ticks, int) or not (ticks > 0):
             return ActionResult(success=False, message=f"Invalid wait duration: {ticks}.", tick=self.tick)
         old_tick = self.tick
         self.advance_to(self.tick + ticks)
