@@ -44,6 +44,36 @@ class TestBackwardTime(unittest.TestCase):
             w.advance_to(5)
 
 
+class TestIntegerTickValidation(unittest.TestCase):
+    """Discrete simulation time must reject floats and booleans."""
+
+    def test_advance_to_rejects_non_integer_targets_without_mutation(self):
+        for target in (1.5, True, False):
+            world = World(seed=0, world_id="tick_validation")
+            with self.subTest(target=target):
+                with self.assertRaises(ValueError):
+                    world.advance_to(target)
+                self.assertEqual(world.tick, 0)
+                self.assertEqual(world._events, [])
+
+    def test_schedule_rejects_non_integer_due_ticks_without_mutation(self):
+        for due_tick in (1.5, True, False):
+            world = World(seed=0, world_id="tick_validation")
+            with self.subTest(due_tick=due_tick):
+                with self.assertRaises(ValueError):
+                    world.schedule(due_tick, "invalid", {})
+                self.assertEqual(world._schedule_seq, 0)
+                self.assertEqual(world._scheduled, [])
+                self.assertEqual(world._events, [])
+
+    def test_wait_rejects_boolean_duration_without_advancing(self):
+        world = World(seed=0, world_id="tick_validation")
+        world.add_entity("actor", {"name": "Test"}, entity_id="actor")
+        result = world.perform_wait("actor", ticks=True)
+        self.assertFalse(result.success)
+        self.assertEqual(world.tick, 0)
+
+
 class TestInvalidWait(unittest.TestCase):
     """Test that invalid wait actions do not advance time."""
 
