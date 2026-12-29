@@ -170,7 +170,7 @@ class World:
         self._validate_actor(actor_id)
         if basis not in VALID_BASES:
             raise ValueError(f"Invalid basis '{basis}'. Must be one of: {sorted(VALID_BASES)}")
-        if confidence  1.0:
+        if confidence &lt; 0.0 or confidence &gt; 1.0:
             raise ValueError(f"Confidence must be in [0, 1], got {confidence}.")
         record = KnowledgeRecord(
             record_id=self._make_knowledge_id(),
