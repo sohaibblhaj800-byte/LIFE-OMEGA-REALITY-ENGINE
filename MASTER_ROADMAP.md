@@ -9,16 +9,16 @@ Build a persistent, text-first life simulation where prose is generated from exp
 - [ ] Establish contribution, versioning, and test conventions.
 
 ## Phase 1 — Deterministic kernel
-- [ ] Canonical world state schema.
-- [ ] Integer/fixed-step simulation clock.
-- [ ] Deterministic event ordering and seeded randomness.
-- [ ] Stable entity IDs and lifecycle registry.
-- [ ] Append-only event log.
+- [ ] Canonical world state schema (serialization exists; schema validation and invariants remain).
+- [x] Integer/fixed-step simulation clock (integer tick inputs enforced).
+- [x] Deterministic event ordering and seeded randomness (event ordering implemented; seeded randomness behavior still needs dedicated tests).
+- [x] Stable entity IDs and lifecycle registry (stable IDs and duplicate rejection implemented; lifecycle operations remain).
+- [x] Append-only event log (events are recorded in order; replay/recovery remains).
 - [ ] Invariant checks and reproducible fixtures.
 
 ## Phase 2 — Knowledge and perception
 - [ ] Separate world facts from observations.
-- [ ] Actor knowledge with provenance and confidence.
+- [ ] Actor knowledge with provenance and confidence (basic actor-scoped records exist; validation and richer provenance remain).
 - [ ] Sight, hearing, communication, inference, and misinformation.
 - [ ] Prevent narration from exposing hidden state.
 
@@ -55,4 +55,4 @@ Build a persistent, text-first life simulation where prose is generated from exp
 - [ ] Adversarial tests for omniscient narration and causal violations.
 
 ## Immediate priority
-Implement the deterministic kernel before adding more domain prose. A small verified engine is more valuable than a huge unexecutable specification.
+Harden persistence before adding more domain systems: validate loaded state, reject malformed or inconsistent snapshots without partial reconstruction, and test deterministic continuation after save/load.
