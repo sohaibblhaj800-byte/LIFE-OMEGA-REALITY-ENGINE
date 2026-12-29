@@ -132,6 +132,69 @@ class TestScheduledEvents(unittest.TestCase):
         self.assertEqual(scheduled_events[2].tick, 5)
 
 
+class TestScheduleAcceptance(unittest.TestCase):
+    """Test that schedule() accepts future ticks and rejects current/past."""
+
+    def test_future_schedule_accepted(self):
+        """schedule() accepts a strictly future due_tick."""
+        w = World(seed=0, world_id="test")
+        # Should not raise - tick 5 is in the future (current tick is 0)
+        scheduled = w.schedule(due_tick=5, event_type="test_event", payload={})
+        self.assertEqual(scheduled.due_tick, 5)
+        self.assertEqual(len(w._scheduled), 1)
+
+    def test_current_tick_schedule_rejected(self):
+        """schedule() rejects due_tick equal to current tick."""
+        w = World(seed=0, world_id="test")
+        with self.assertRaises(ValueError):
+            w.schedule(due_tick=0, event_type="test_event", payload={})
+
+    def test_past_tick_schedule_rejected(self):
+        """schedule() rejects due_tick in the past."""
+        w = World(seed=0, world_id="test")
+        w.advance_to(10)
+        with self.assertRaises(ValueError):
+            w.schedule(due_tick=5, event_type="test_event", payload={})
+
+
+class TestForwardAdvancement(unittest.TestCase):
+    """Test that advance_to() allows forward time movement."""
+
+    def test_forward_advancement(self):
+        """advance_to() allows moving forward in time."""
+        w = World(seed=0, world_id="test")
+        w.advance_to(10)
+        self.assertEqual(w.tick, 10)
+
+    def test_same_tick_noop(self):
+        """advance_to() with same tick is a no-op."""
+        w = World(seed=0, world_id="test")
+        w.advance_to(5)
+        events = w.advance_to(5)  # Should not raise
+        self.assertEqual(w.tick, 5)
+        self.assertEqual(events, [])
+
+
+class TestScheduleSequenceAndIDs(unittest.TestCase):
+    """Test that schedule IDs and sequences are unique and monotonic."""
+
+    def test_unique_schedule_ids_and_sequences(self):
+        """Each scheduled event gets a unique ID and sequence number."""
+        w = World(seed=0, world_id="test")
+
+        s1 = w.schedule(due_tick=5, event_type="event_a", payload={})
+        s2 = w.schedule(due_tick=10, event_type="event_b", payload={})
+        s3 = w.schedule(due_tick=15, event_type="event_c", payload={})
+
+        # IDs should be unique
+        ids = {s1.schedule_id, s2.schedule_id, s3.schedule_id}
+        self.assertEqual(len(ids), 3)
+
+        # Sequences should be unique and monotonically increasing
+        self.assertLess(s1.sequence, s2.sequence)
+        self.assertLess(s2.sequence, s3.sequence)
+
+
 class TestSaveLoad(unittest.TestCase):
     """Test save/load round-trip preserves state hash."""
 
